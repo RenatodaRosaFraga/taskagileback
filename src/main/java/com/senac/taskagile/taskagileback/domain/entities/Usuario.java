@@ -77,7 +77,7 @@ public class Usuario implements UserDetails {
         this.email = usuario.email();
         this.nome = usuario.nome();
         this.senha = usuario.senha();
-        this.role = "ROLE_ADM";
+        this.role = "ROLE_ADMIN";
     }
 
     @Override
