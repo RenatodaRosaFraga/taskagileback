@@ -17,6 +17,9 @@ public class ProjetoService {
     @Autowired
     private ProjetoRepository projetoRepository;
 
+    @Autowired
+    private ViaCepService viaCepService;
+
     public List<ProjetoResponse> ListarTodos() {
         try {
             return projetoRepository.findAll()
@@ -46,6 +49,18 @@ public class ProjetoService {
             projeto.setNome(projetoRequest.nome());
             projeto.setPrazo(projetoRequest.prazo());
             projeto.setStatus(EnumStatusProjeto.ATIVO);
+
+            // Busca endereço pelo CEP usando API ViaCEP
+            if (projetoRequest.cep() != null && !projetoRequest.cep().isEmpty()) {
+                var endereco = viaCepService.buscarEnderecoPorCep(projetoRequest.cep());
+                projeto.setCep(endereco.cep());
+                projeto.setLogradouro(endereco.logradouro());
+                projeto.setComplemento(endereco.complemento());
+                projeto.setBairro(endereco.bairro());
+                projeto.setLocalidade(endereco.localidade());
+                projeto.setUf(endereco.uf());
+            }
+
             return projetoRepository.save(projeto).getId();
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -58,6 +73,18 @@ public class ProjetoService {
         if (projetoBanco != null) {
             projetoBanco.setNome(projetoRequest.nome());
             projetoBanco.setPrazo(projetoRequest.prazo());
+
+            // Busca endereço pelo CEP usando API ViaCEP se o CEP foi alterado
+            if (projetoRequest.cep() != null && !projetoRequest.cep().isEmpty()) {
+                var endereco = viaCepService.buscarEnderecoPorCep(projetoRequest.cep());
+                projetoBanco.setCep(endereco.cep());
+                projetoBanco.setLogradouro(endereco.logradouro());
+                projetoBanco.setComplemento(endereco.complemento());
+                projetoBanco.setBairro(endereco.bairro());
+                projetoBanco.setLocalidade(endereco.localidade());
+                projetoBanco.setUf(endereco.uf());
+            }
+
             projetoRepository.save(projetoBanco);
             return true;
         }

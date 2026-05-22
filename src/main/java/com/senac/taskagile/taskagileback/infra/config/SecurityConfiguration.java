@@ -39,6 +39,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projetos").permitAll()
                         .requestMatchers(HttpMethod.GET, "/projetos/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/projetos").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/projetos/**").permitAll()
 
                         // Rotas que exigem ser ADMIN
                         .requestMatchers(HttpMethod.GET, "/usuarios").hasRole("ADMIN")
