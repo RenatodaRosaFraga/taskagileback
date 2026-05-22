@@ -32,6 +32,8 @@ public class JwtFilter extends OncePerRequestFilter {
         if(path.equals("/auth/login")
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/usuarios/adm")
+                || (path.equals("/projetos") && request.getMethod().equals("GET"))
+                || (path.startsWith("/projetos/") && request.getMethod().equals("GET"))
                 || path.startsWith("/webjars")
                 || path.startsWith("/swagger-resources")
                 || path.startsWith("/v3/api-docs")

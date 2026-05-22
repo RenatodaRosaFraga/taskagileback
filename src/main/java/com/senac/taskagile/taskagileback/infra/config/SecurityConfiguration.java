@@ -37,6 +37,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         // AJUSTE AQUI: Libera a criação de usuários (POST) para todos
                         .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/projetos").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/projetos/**").permitAll()
 
                         // Rotas que exigem ser ADMIN
                         .requestMatchers(HttpMethod.GET, "/usuarios").hasRole("ADMIN")

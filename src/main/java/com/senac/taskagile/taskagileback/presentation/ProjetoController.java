@@ -1,7 +1,9 @@
 package com.senac.taskagile.taskagileback.presentation;
 
-import com.senac.taskagile.taskagileback.domain.entities.Projeto;
-import com.senac.taskagile.taskagileback.domain.repository.ProjetoRepository;
+import com.senac.taskagile.taskagileback.application.DTO.AlterarStatusProjetoRequest;
+import com.senac.taskagile.taskagileback.application.DTO.ProjetoRequest;
+import com.senac.taskagile.taskagileback.application.DTO.ProjetoResponse;
+import com.senac.taskagile.taskagileback.application.services.ProjetoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,43 +12,41 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/projetos")
-@Tag(description = "Serviço para gestão de projetos simplificados", name = "Serviço de Projetos")
+@Tag(description = "Servico para gestao de projetos simplificados", name = "Servico de Projetos")
 public class ProjetoController {
 
-    private final ProjetoRepository projetoRepository;
+    private final ProjetoService projetoService;
 
-    public ProjetoController(ProjetoRepository projetoRepository) {
-        this.projetoRepository = projetoRepository;
+    public ProjetoController(ProjetoService projetoService) {
+        this.projetoService = projetoService;
     }
 
     @GetMapping
-    public ResponseEntity<List<Projeto>> listarTodos() {
-        return ResponseEntity.ok(projetoRepository.findAll());
+    public ResponseEntity<List<ProjetoResponse>> listarTodos() {
+        var projetos = projetoService.ListarTodos();
+        return ResponseEntity.ok(projetos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Projeto> buscarPorId(@PathVariable Long id) {
-        return projetoRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<?> buscarPorId(@PathVariable Long id) {
+        var projeto = projetoService.BuscarProjetoPorId(id);
+        return projeto != null ? ResponseEntity.ok(projeto) : ResponseEntity.notFound().build();
     }
 
     @PostMapping
-    public ResponseEntity<Long> salvar(@RequestBody Projeto projeto) {
-        // Retorna o ID gerado para o Front-end confirmar a criação
-        return ResponseEntity.ok(projetoRepository.save(projeto).getId());
+    public ResponseEntity<Long> salvar(@RequestBody ProjetoRequest projeto) {
+        return ResponseEntity.ok(projetoService.SalvarProjeto(projeto));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Projeto> atualizar(@PathVariable Long id, @RequestBody Projeto projetoAtualizado) {
-        return projetoRepository.findById(id)
-                .map(projeto -> {
-                    projeto.setNome(projetoAtualizado.getNome());
-                    projeto.setPrazo(projetoAtualizado.getPrazo());
-                    // projeto.setStatus(...) se quiser mudar o status também
-                    Projeto salvo = projetoRepository.save(projeto);
-                    return ResponseEntity.ok(salvo);
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<?> atualizar(@PathVariable Long id, @RequestBody ProjetoRequest projetoAtualizado) {
+        var alterado = projetoService.AlterarProjeto(id, projetoAtualizado);
+        return alterado ? ResponseEntity.ok("Atualizado com sucesso!") : ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/{id}/AlterarStatus")
+    public ResponseEntity<?> alterarStatus(@PathVariable Long id, @RequestBody AlterarStatusProjetoRequest statusRequest) {
+        var alterado = projetoService.AlterarStatusProjeto(id, statusRequest.status());
+        return alterado ? ResponseEntity.ok("atualizado com sucesso!") : ResponseEntity.notFound().build();
     }
 }
