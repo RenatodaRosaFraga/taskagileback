@@ -1,12 +1,16 @@
 package com.senac.taskagile.taskagileback.domain.entities;
 
+
 import com.senac.taskagile.taskagileback.application.DTO.UsuarioRequest;
 import com.senac.taskagile.taskagileback.application.DTO.UsuarioAdmRequest;
 import com.senac.taskagile.taskagileback.domain.enuns.EnumStatusUsuario;
+import com.senac.taskagile.taskagileback.domain.valueobjects.CPF;
 import jakarta.persistence.*;
 import lombok.*;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
@@ -24,61 +28,45 @@ public class Usuario implements UserDetails {
     private Long id;
 
     private String nome;
+
+    @Embedded
+    private CPF cpf;
+
     private String email;
+
     private String senha;
+
     private String role;
 
     private EnumStatusUsuario status = EnumStatusUsuario.ATIVO;
 
-    public Long getId() {
-        return id;
-    }
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "empresa_id", referencedColumnName = "id")
+    private Empresa empresa;
 
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getSenha() {
-        return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
-    }
-
-    public EnumStatusUsuario getStatus() {
-        return status;
-    }
-
-    public void setStatus(EnumStatusUsuario status) {
-        this.status = status;
-    }
 
     public Usuario(UsuarioRequest usuario) {
-        this.email = usuario.email();
+        var usuarioLogado = getUsuarioLogado();
+        this.email =usuario.email();
         this.nome = usuario.nome();
+        this.cpf = new CPF(usuario.cpf());
         this.senha = usuario.senha();
         this.role = "ROLE_USER";
+        this.empresa = usuarioLogado.getEmpresa();
+    }
+
+    public Usuario getUsuarioLogado(){
+        return (Usuario) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     public Usuario(UsuarioAdmRequest usuario) {
-        this.email = usuario.email();
+        this.email =usuario.email();
         this.nome = usuario.nome();
+        this.cpf = new CPF(usuario.cpf());
         this.senha = usuario.senha();
         this.role = "ROLE_ADMIN";
     }
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -86,32 +74,32 @@ public class Usuario implements UserDetails {
     }
 
     @Override
-    public String getPassword() {
+    public @Nullable String getPassword() {
         return this.senha;
     }
 
     @Override
     public String getUsername() {
-        return this.email;
+        return  this.email;
     }
 
     @Override
     public boolean isAccountNonExpired() {
-        return true; // conta nunca expira
+        return true;
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true; // conta nunca é bloqueada
+        return true;
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return true; // credenciais nunca expiram
+        return true;
     }
 
     @Override
     public boolean isEnabled() {
-        return this.status == EnumStatusUsuario.ATIVO; // só habilita se status for ATIVO
+        return this.status == EnumStatusUsuario.ATIVO;
     }
 }
