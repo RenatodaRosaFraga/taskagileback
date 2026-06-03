@@ -79,7 +79,34 @@ public class UsuarioController {
 
     @FXML
     private void onSalvarButtonClick(ActionEvent event)  throws IOException{
+        // Validação separada para cada campo obrigatório
+        String nome = txtNome.getText() != null ? txtNome.getText().trim() : "";
+        if (nome.isEmpty()){
+            showMenssage("Digite o nome", javafx.scene.control.Alert.AlertType.ERROR);
+            return;
+        }
 
+        String email = txtEmail.getText() != null ? txtEmail.getText().trim() : "";
+        if (email.isEmpty()){
+            showMenssage("Digite o email", javafx.scene.control.Alert.AlertType.ERROR);
+            return;
+        }
+        if (!email.contains("@")){
+            showMenssage("Informe um email válido contendo '@'", javafx.scene.control.Alert.AlertType.ERROR);
+            return;
+        }
+
+        String cpfRaw = txtCpf.getText() != null ? txtCpf.getText().replaceAll("\\D", "").trim() : "";
+        if (cpfRaw.isEmpty()){
+            showMenssage("Digite o CPF", javafx.scene.control.Alert.AlertType.ERROR);
+            return;
+        }
+
+        String senha = txtSenha.getText() != null ? txtSenha.getText().trim() : "";
+        if (senha.isEmpty()){
+            showMenssage("Digite a senha", javafx.scene.control.Alert.AlertType.ERROR);
+            return;
+        }
 
         URL url = new URL("http://localhost:8080/usuarios/adm");
 
